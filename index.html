@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hook &amp; Script Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #2a060a 0%, #09090b 65%);
+      color: #f4f4f5;
+      min-height: 100vh;
+      padding: 36px 16px;
+    }
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      background: #141418;
+      border: 1px solid #3a161b;
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: #2b0d12;
+      border: 1px solid #7f1d1d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 25px; margin-bottom: 6px; }
+    p.sub { color: #a1a1aa; font-size: 14px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 700; color: #e4e4e7; margin-bottom: 6px; margin-top: 14px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid #3f1d24;
+      background: #0c0c0f;
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: #ef4444; }
+    button.main-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 9px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.main-btn:hover:not(:disabled) { background: #b91c1c; }
+    button.main-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .loader-box {
+      margin-top: 20px;
+      display: none;
+      background: #0c0c0f;
+      border: 1px solid #3a161b;
+      border-radius: 11px;
+      padding: 14px;
+    }
+    .loader-text { font-size: 13px; color: #fca5a5; margin-bottom: 8px; font-weight: 600; }
+    .loader-track {
+      width: 100%;
+      height: 6px;
+      background: #1f1114;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      width: 40%;
+      height: 100%;
+      background: #ef4444;
+      border-radius: 999px;
+      animation: slide 0.65s ease-in-out infinite alternate;
+    }
+    @keyframes slide {
+      from { transform: translateX(-10%); width: 35%; }
+      to { transform: translateX(160%); width: 45%; }
+    }
+    .output { margin-top: 24px; display: none; }
+    .card {
+      background: #0c0c0f;
+      border: 1px solid #2b1418;
+      border-radius: 11px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card h3 { font-size: 15px; }
+    .hook-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #1d1619;
+    }
+    .hook-item:last-child { border-bottom: none; }
+    .copy-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid #4c1d24;
+      background: #1b1114;
+      color: #f4f4f5;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #2d161b; }
+    pre {
+      white-space: pre-wrap;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">v1.6 • 0 € • Local</span>
+    <h1>Générateur de Hooks &amp; Scripts</h1>
+    <p class="sub">Des accroches qui claquent et une structure prête à tourner pour tes vidéos courtes.</p>
+
+    <label for="topic">Ton sujet / thème</label>
+    <input id="topic" type="text" placeholder="Ex : les créatures préhistoriques les plus folles" />
+
+    <div class="grid-2">
+      <div>
+        <label for="format">Format de vidéo</label>
+        <select id="format">
+          <option value="Top 5">Top 5</option>
+          <option value="Histoire">Histoire / Anecdote</option>
+          <option value="Mythe vs Réalité">Mythe vs Réalité</option>
+          <option value="Comparatif">Comparatif / Ranking</option>
+        </select>
+      </div>
+      <div>
+        <label for="tone">Style / ton</label>
+        <select id="tone">
+          <option value="punchy">Rapide &amp; punchy</option>
+          <option value="curiosite">Curiosité &amp; mystère</option>
+          <option value="cash">Cash &amp; direct</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="main-btn" id="genBtn">Générer les hooks et le script</button>
+
+    <div class="loader-box" id="loaderBox">
+      <div class="loader-text">Génération des hooks et du script...</div>
+      <div class="loader-track"><div class="loader-bar"></div></div>
+    </div>
+
+    <div class="output" id="output">
+      <div class="card">
+        <div class="card-head">
+          <h3>5 Hooks (0–3s)</h3>
+        </div>
+        <div id="hooksList"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Mini-script structuré</h3>
+          <button class="copy-btn" id="copyScriptBtn">Copier le script</button>
+        </div>
+        <pre id="scriptBox"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const templates = {
+      punchy: [
+        t => "Personne ne te parle de ça sur " + t + ", pourtant c'est fou :",
+        t => "Si tu t'intéresses à " + t + ", regarde ces 3 secondes :",
+        t => "Arrête de scroller, voilà ce qu'il faut savoir sur " + t + " :",
+        t => "Le truc le plus dingue avec " + t + " ? Le voici :",
+        t => "En 20 secondes, voilà l'essentiel sur " + t + " :",
+        t => "Regarde bien ce détail sur " + t + ", ça va te surprendre :",
+        t => "On n'en parle pas assez, mais " + t + " cache un vrai truc :",
+        t => "3 secondes pour comprendre " + t + " mieux que 90 % des gens :",
+        t => "Tu passes à côté de ça sur " + t + " depuis le début :",
+        t => "Boom : voilà le détail le plus fou sur " + t + " :",
+        t => "Si tu ne dois retenir qu'une chose sur " + t + ", c'est ça :",
+        t => "Regarde ça avant de passer ta vidéo sur " + t + " :",
+        t => "Le niveau d'absurde avec " + t + " dépasse l'entendement :",
+        t => "On démarre fort sur " + t + " avec un truc énorme :",
+        t => "Zero temps mort : voilà ce que " + t + " fait de plus ouf :",
+        t => "Tu vas voir " + t + " d'un autre œil dès la 2e seconde :",
+        t => "C'est maintenant que ça devient intéressant sur " + t + " :",
+        t => "Petit zoom ultra rapide sur " + t + " qui change tout :",
+        t => "Rien que ce passage sur " + t + " mérite l'arrêt :",
+        t => "Frappe chirurgicale sur " + t + " en moins de 30 secondes :",
+        t => "Regarde à quelle vitesse " + t + " part complètement en vrille :",
+        t => "Un exemple express sur " + t + " qui résume tout :",
+        t => "C'est le moment le plus fou qu'on ait vu sur " + t + " :"
+      ],
+      curiosite: [
+        t => "Pourquoi presque personne n'a remarqué ça à propos de " + t + " ?",
+        t => "Il y a un détail caché derrière " + t + " que peu de gens connaissent...",
+        t => "Tu pensais tout savoir sur " + t + " ? Attends de voir ça.",
+        t => "Ce que cache vraiment " + t + " va te faire changer d'avis.",
+        t => "Un seul détail sur " + t + " change toute l'histoire.",
+        t => "Tu as sûrement déjà croisé " + t + ", mais pas sous cet angle...",
+        t => "Pourquoi " + t + " intrigue autant quand on creuse un peu ?",
+        t => "Regarde bien ce qui se passe en arrière-plan sur " + t + "...",
+        t => "Comment " + t + " a pu passer sous autant de radars ?",
+        t => "Il y a une raison bizarre derrière ce qu'on voit sur " + t + "...",
+        t => "Tu n'avais sûrement jamais fait le lien avec " + t + " jusque-là.",
+        t => "Plus tu regardes " + t + ", plus un détail saute aux yeux...",
+        t => "Quel est le vrai secret derrière " + t + " ?",
+        t => "Un truc cloche un peu sur " + t + ", tu l'as vu ?",
+        t => "Pourquoi personne n'explique ce côté-là de " + t + " ?",
+        t => "Le scénario autour de " + t + " est encore plus tordu que prévu...",
+        t => "Si tu zoomes sur " + t + ", voilà ce qui ressort vraiment :",
+        t => "On croyait avoir fait le tour de " + t + ", sauf que...",
+        t => "Ce petit détail sur " + t + " paraît anodin, mais pas du tout.",
+        t => "Tu vas te demander comment " + t + " en est arrivé là..."
+      ],
+      cash: [
+        t => "Soyons clairs sur " + t + " : la plupart des gens se trompent.",
+        t => "Voici la vérité directe sur " + t + ", sans blabla.",
+        t => "Si tu veux comprendre " + t + " vite, retiens ça :",
+        t => "La majorité rate le point clé sur " + t + ". Voilà lequel :",
+        t => "Pas de détour : voilà ce qui compte vraiment avec " + t + ".",
+        t => "Tout le monde répète la même chose sur " + t + ", sauf que...",
+        t => "Voici l'essentiel sur " + t + ", droit au but :",
+        t => "Arrêtons de tourner autour du pot : sur " + t + ", le vrai sujet c'est ça.",
+        t => "La plupart jugent " + t + " trop vite, voilà le fait brut :",
+        t => "Simple, net et sans filtre : voilà la réalité sur " + t + ".",
+        t => "Si tu veux éviter l'erreur classique sur " + t + ", écoute bien :",
+        t => "On va être francs : " + t + ", ce n'est pas comme ça que ça marche.",
+        t => "Le mythe autour de " + t + " tombe dès qu'on regarde les faits :",
+        t => "Pas besoin de 10 minutes pour capter " + t + " : voilà le résumé.",
+        t => "La vérité sur " + t + " est beaucoup plus simple qu'on croit :",
+        t => "Gros raccourci évité sur " + t + " : voici ce qui est vrai.",
+        t => "Regarde les faits sur " + t + ", tout le reste c'est du bruit :",
+        t => "Clair et précis : voilà pourquoi " + t + " fait autant réagir.",
+        t => "On coupe l'intro : voilà le point central sur " + t + ".",
+        t => "Pas d'excuse : sur " + t + ", voilà ce qu'il faut voir en premier."
+      ]
+    };
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function generate() {
+      const btn = document.getElementById("genBtn");
+      const loader = document.getElementById("loaderBox");
+      const output = document.getElementById("output");
+
+      btn.disabled = true;
+      output.style.display = "none";
+      loader.style.display = "block";
+
+      setTimeout(() => {
+        const topic = document.getElementById("topic").value.trim() || "ce sujet";
+        const format = document.getElementById("format").value;
+        const tone = document.getElementById("tone").value;
+        const pool = templates[tone] || templates.punchy;
+        const hooks = shuffle(pool).slice(0, 5).map(fn => fn(topic));
+
+        const hooksList = document.getElementById("hooksList");
+        hooksList.innerHTML = "";
+
+        hooks.forEach((h) => {
+          const row = document.createElement("div");
+          row.className = "hook-item";
+
+          const span = document.createElement("span");
+          span.textContent = h;
+
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "Copier";
+          copyBtn.addEventListener("click", () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(h).catch(() => {});
+            }
+            copyBtn.textContent = "Copié !";
+            setTimeout(() => { copyBtn.textContent = "Copier"; }, 1200);
+          });
+
+          row.appendChild(span);
+          row.appendChild(copyBtn);
+          hooksList.appendChild(row);
+        });
+
+        const script =
+          "[0-3s | HOOK] " + hooks[0] + "\n" +
+          "[3-12s | MISE EN ROUTE (" + format + ")] Pose le contexte de \"" + topic + "\" en une phrase simple et visuelle.\n" +
+          "[12-25s | CŒUR DU SUJET] Donne l'info principale ou le point le plus fort avec un exemple concret.\n" +
+          "[25-30s | CHUTE / FIN] Conclus net et invite à commenter ou à s'abonner pour la suite.";
+
+        document.getElementById("scriptBox").textContent = script;
+        loader.style.display = "none";
+        output.style.display = "block";
+        btn.disabled = false;
+      }, 450);
+    }
+
+    function copyScript() {
+      const text = document.getElementById("scriptBox").textContent;
+      const btn = document.getElementById("copyScriptBtn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      btn.textContent = "Copié !";
+      setTimeout(() => { btn.textContent = "Copier le script"; }, 1200);
+    }
+
+    document.getElementById("genBtn").addEventListener("click", generate);
+    document.getElementById("copyScriptBtn").addEventListener("click", copyScript);
+  </script>
+</body>
+</html>
